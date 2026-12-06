@@ -1,1 +1,607 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Level 2 — Lighting laboratory</title><link rel="stylesheet" href="levels.css"></head><body data-level="2"><header><h1>Level 2 — Lighting laboratory</h1><p>Enable lights independently, change their colors and positions, and mix textures and material properties.</p><nav><a href="index.html">Original viewer</a> · <a href="lighting.html" target="_blank" rel="noopener">1: Lighting</a> · <a href="materials.html" target="_blank" rel="noopener">2: Materials</a> · <a href="effects.html" target="_blank" rel="noopener">3: Effects</a> · <a href="show.html" target="_blank" rel="noopener">4: Show</a></nav></header><main><aside id="panel"><label>Model <select id="model-select"><option value="teapot">Utah teapot</option><option value="spot">Spot the cow</option></select></label><button id="reset-view">Reset view</button><p>Drag: orbit · Shift/right-drag: pan · Wheel: zoom · R: reset. Press 1–4 to open a level.</p><div id="status" role="status"></div><label>Ambient <output>0.22</output><input id="ambient" type="range" min="0" max="1" step="0.01" value="0.22"></label><label>Diffuse strength <output>0.9</output><input id="diffuse" type="range" min="0" max="1" step="0.01" value="0.9"></label><label>Specular strength <output>0.55</output><input id="specular" type="range" min="0" max="1" step="0.01" value="0.55"></label><label>Shininess <output>40</output><input id="shine" type="range" min="1" max="128" step="1" value="40"></label><label>Material tint <input type="color" id="tint" value="#ffffff"></label><label>Texture A<select id="texA"><option value="default">Model default</option><option value="ceramic">Blue ceramic</option><option value="bricks">Brick</option><option value="spot">Cow texture</option></select></label><label>Texture B<select id="texB"><option value="bricks">Brick</option><option value="default">Model default</option><option value="ceramic">Blue ceramic</option><option value="spot">Cow texture</option></select></label><label>Texture blend <output>0</output><input id="blend" type="range" min="0" max="1" step="0.01" value="0"></label><fieldset><legend>Directional light</legend><label><input type="checkbox" id="dirOn" checked> Enabled</label><label>Color <input type="color" id="dirColor" value="#fff1d9"></label><label>Intensity <output>0.85</output><input id="dirPower" type="range" min="0" max="4" step="0.05" value="0.85"></label><label>Direction toward light X <output>1</output><input id="dirX" type="range" min="-4" max="4" step="0.1" value="1"></label><label>Direction toward light Y <output>2</output><input id="dirY" type="range" min="-4" max="4" step="0.1" value="2"></label><label>Direction toward light Z <output>1.5</output><input id="dirZ" type="range" min="-4" max="4" step="0.1" value="1.5"></label></fieldset><fieldset><legend>Point light</legend><label><input type="checkbox" id="pointOn" checked> Enabled</label><label>Color <input type="color" id="pointColor" value="#bfd9ff"></label><label>Intensity <output>1.3</output><input id="pointPower" type="range" min="0" max="4" step="0.05" value="1.3"></label><label>Position X <output>-2</output><input id="pointX" type="range" min="-4" max="4" step="0.1" value="-2"></label><label>Position Y <output>1.5</output><input id="pointY" type="range" min="-4" max="4" step="0.1" value="1.5"></label><label>Position Z <output>2</output><input id="pointZ" type="range" min="-4" max="4" step="0.1" value="2"></label></fieldset><fieldset><legend>Spot light</legend><label><input type="checkbox" id="spotOn" checked> Enabled</label><label>Color <input type="color" id="spotColor" value="#ffccaa"></label><label>Intensity <output>1.5</output><input id="spotPower" type="range" min="0" max="4" step="0.05" value="1.5"></label><label>Position X <output>1</output><input id="spotX" type="range" min="-4" max="4" step="0.1" value="1"></label><label>Position Y <output>2.5</output><input id="spotY" type="range" min="-4" max="4" step="0.1" value="2.5"></label><label>Position Z <output>-2</output><input id="spotZ" type="range" min="-4" max="4" step="0.1" value="-2"></label></fieldset><p class="credits">Spot: <a href="https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/">Keenan Crane</a>, public domain. Teapot and bricks: University of Utah CS 4600 / Martin Newell. Ceramic: procedural texture.</p></aside><section id="stage"><canvas id="canvas"></canvas><div id="error" hidden></div></section></main><script src="lib/gl-matrix-min.js"></script><script src="open-lighting.js"></script><script type="module" src="levels.js"></script><script src="open-lighting.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Level 2 — Lighting laboratory</title>
+
+    <link rel="stylesheet" href="levels.css">
+</head>
+
+<body data-level="2">
+
+    <!-- PROJECT HEADER -->
+    <header>
+
+        <h1>Level 2 — Lighting laboratory</h1>
+
+        <p>
+            Enable lights independently, change their colors
+            and positions, and mix textures and material
+            properties.
+        </p>
+
+        <!-- NAVIGATION LINKS -->
+        <nav>
+
+            <a href="index.html">
+                Original viewer
+            </a>
+
+            ·
+
+            <a href="lighting.html"
+               target="_blank" rel="noopener">
+                1: Lighting
+            </a>
+
+            ·
+
+            <a href="materials.html"
+               target="_blank" rel="noopener">
+                2: Materials
+            </a>
+
+            ·
+
+            <a href="effects.html"
+               target="_blank" rel="noopener">
+                3: Effects
+            </a>
+
+            ·
+
+            <a href="show.html"
+               target="_blank" rel="noopener">
+                4: Show
+            </a>
+
+        </nav>
+
+    </header>
+
+    <!-- MAIN APPLICATION -->
+    <main>
+
+        <!-- USER CONTROL PANEL -->
+        <aside id="panel">
+
+            <!-- MODEL SELECTION -->
+            <label>
+
+                Model
+
+                <select id="model-select">
+
+                    <option value="teapot">
+                        Utah teapot
+                    </option>
+
+                    <option value="spot">
+                        Spot the cow
+                    </option>
+
+                </select>
+
+            </label>
+
+            <!-- CAMERA RESET -->
+            <button id="reset-view">
+                Reset view
+            </button>
+
+            <!-- INTERACTION INSTRUCTIONS -->
+            <p>
+                Drag: orbit ·
+                Shift/right-drag: pan ·
+                Wheel: zoom ·
+                R: reset.
+                Press 1–4 to open a level.
+            </p>
+
+            <!-- APPLICATION STATUS -->
+            <div id="status" role="status"></div>
+
+
+            <!-- =========================================
+                 MATERIAL AND LIGHTING PROPERTIES
+                 ========================================= -->
+
+            <!-- AMBIENT LIGHT -->
+            <label>
+
+                Ambient
+
+                <output>0.22</output>
+
+                <input id="ambient"
+                       type="range"
+                       min="0"
+                       max="1"
+                       step="0.01"
+                       value="0.22">
+
+            </label>
+
+            <!-- DIFFUSE STRENGTH -->
+            <label>
+
+                Diffuse strength
+
+                <output>0.9</output>
+
+                <input id="diffuse"
+                       type="range"
+                       min="0"
+                       max="1"
+                       step="0.01"
+                       value="0.9">
+
+            </label>
+
+            <!-- SPECULAR STRENGTH -->
+            <label>
+
+                Specular strength
+
+                <output>0.55</output>
+
+                <input id="specular"
+                       type="range"
+                       min="0"
+                       max="1"
+                       step="0.01"
+                       value="0.55">
+
+            </label>
+
+            <!-- MATERIAL SHININESS -->
+            <label>
+
+                Shininess
+
+                <output>40</output>
+
+                <input id="shine"
+                       type="range"
+                       min="1"
+                       max="128"
+                       step="1"
+                       value="40">
+
+            </label>
+
+            <!-- MATERIAL COLOR TINT -->
+            <label>
+
+                Material tint
+
+                <input type="color"
+                       id="tint"
+                       value="#ffffff">
+
+            </label>
+
+
+            <!-- =========================================
+                 TEXTURE SELECTION AND BLENDING
+                 ========================================= -->
+
+            <!-- PRIMARY TEXTURE -->
+            <label>
+
+                Texture A
+
+                <select id="texA">
+
+                    <option value="default">
+                        Model default
+                    </option>
+
+                    <option value="ceramic">
+                        Blue ceramic
+                    </option>
+
+                    <option value="bricks">
+                        Brick
+                    </option>
+
+                    <option value="spot">
+                        Cow texture
+                    </option>
+
+                </select>
+
+            </label>
+
+            <!-- SECONDARY TEXTURE -->
+            <label>
+
+                Texture B
+
+                <select id="texB">
+
+                    <option value="bricks">
+                        Brick
+                    </option>
+
+                    <option value="default">
+                        Model default
+                    </option>
+
+                    <option value="ceramic">
+                        Blue ceramic
+                    </option>
+
+                    <option value="spot">
+                        Cow texture
+                    </option>
+
+                </select>
+
+            </label>
+
+            <!-- TEXTURE BLENDING -->
+            <label>
+
+                Texture blend
+
+                <output>0</output>
+
+                <input id="blend"
+                       type="range"
+                       min="0"
+                       max="1"
+                       step="0.01"
+                       value="0">
+
+            </label>
+
+
+            <!-- =========================================
+                 DIRECTIONAL LIGHT CONTROLS
+                 ========================================= -->
+
+            <fieldset>
+
+                <legend>Directional light</legend>
+
+                <!-- ENABLE OR DISABLE LIGHT -->
+                <label>
+
+                    <input type="checkbox"
+                           id="dirOn"
+                           checked>
+
+                    Enabled
+
+                </label>
+
+                <!-- LIGHT COLOR -->
+                <label>
+
+                    Color
+
+                    <input type="color"
+                           id="dirColor"
+                           value="#fff1d9">
+
+                </label>
+
+                <!-- LIGHT INTENSITY -->
+                <label>
+
+                    Intensity
+
+                    <output>0.85</output>
+
+                    <input id="dirPower"
+                           type="range"
+                           min="0"
+                           max="4"
+                           step="0.05"
+                           value="0.85">
+
+                </label>
+
+                <!-- X DIRECTION -->
+                <label>
+
+                    Direction toward light X
+
+                    <output>1</output>
+
+                    <input id="dirX"
+                           type="range"
+                           min="-4"
+                           max="4"
+                           step="0.1"
+                           value="1">
+
+                </label>
+
+                <!-- Y DIRECTION -->
+                <label>
+
+                    Direction toward light Y
+
+                    <output>2</output>
+
+                    <input id="dirY"
+                           type="range"
+                           min="-4"
+                           max="4"
+                           step="0.1"
+                           value="2">
+
+                </label>
+
+                <!-- Z DIRECTION -->
+                <label>
+
+                    Direction toward light Z
+
+                    <output>1.5</output>
+
+                    <input id="dirZ"
+                           type="range"
+                           min="-4"
+                           max="4"
+                           step="0.1"
+                           value="1.5">
+
+                </label>
+
+            </fieldset>
+
+
+            <!-- =========================================
+                 POINT LIGHT CONTROLS
+                 ========================================= -->
+
+            <fieldset>
+
+                <legend>Point light</legend>
+
+                <!-- ENABLE OR DISABLE LIGHT -->
+                <label>
+
+                    <input type="checkbox"
+                           id="pointOn"
+                           checked>
+
+                    Enabled
+
+                </label>
+
+                <!-- LIGHT COLOR -->
+                <label>
+
+                    Color
+
+                    <input type="color"
+                           id="pointColor"
+                           value="#bfd9ff">
+
+                </label>
+
+                <!-- LIGHT INTENSITY -->
+                <label>
+
+                    Intensity
+
+                    <output>1.3</output>
+
+                    <input id="pointPower"
+                           type="range"
+                           min="0"
+                           max="4"
+                           step="0.05"
+                           value="1.3">
+
+                </label>
+
+                <!-- X POSITION -->
+                <label>
+
+                    Position X
+
+                    <output>-2</output>
+
+                    <input id="pointX"
+                           type="range"
+                           min="-4"
+                           max="4"
+                           step="0.1"
+                           value="-2">
+
+                </label>
+
+                <!-- Y POSITION -->
+                <label>
+
+                    Position Y
+
+                    <output>1.5</output>
+
+                    <input id="pointY"
+                           type="range"
+                           min="-4"
+                           max="4"
+                           step="0.1"
+                           value="1.5">
+
+                </label>
+
+                <!-- Z POSITION -->
+                <label>
+
+                    Position Z
+
+                    <output>2</output>
+
+                    <input id="pointZ"
+                           type="range"
+                           min="-4"
+                           max="4"
+                           step="0.1"
+                           value="2">
+
+                </label>
+
+            </fieldset>
+
+
+            <!-- =========================================
+                 SPOTLIGHT CONTROLS
+                 ========================================= -->
+
+            <fieldset>
+
+                <legend>Spot light</legend>
+
+                <!-- ENABLE OR DISABLE LIGHT -->
+                <label>
+
+                    <input type="checkbox"
+                           id="spotOn"
+                           checked>
+
+                    Enabled
+
+                </label>
+
+                <!-- LIGHT COLOR -->
+                <label>
+
+                    Color
+
+                    <input type="color"
+                           id="spotColor"
+                           value="#ffccaa">
+
+                </label>
+
+                <!-- LIGHT INTENSITY -->
+                <label>
+
+                    Intensity
+
+                    <output>1.5</output>
+
+                    <input id="spotPower"
+                           type="range"
+                           min="0"
+                           max="4"
+                           step="0.05"
+                           value="1.5">
+
+                </label>
+
+                <!-- X POSITION -->
+                <label>
+
+                    Position X
+
+                    <output>1</output>
+
+                    <input id="spotX"
+                           type="range"
+                           min="-4"
+                           max="4"
+                           step="0.1"
+                           value="1">
+
+                </label>
+
+                <!-- Y POSITION -->
+                <label>
+
+                    Position Y
+
+                    <output>2.5</output>
+
+                    <input id="spotY"
+                           type="range"
+                           min="-4"
+                           max="4"
+                           step="0.1"
+                           value="2.5">
+
+                </label>
+
+                <!-- Z POSITION -->
+                <label>
+
+                    Position Z
+
+                    <output>-2</output>
+
+                    <input id="spotZ"
+                           type="range"
+                           min="-4"
+                           max="4"
+                           step="0.1"
+                           value="-2">
+
+                </label>
+
+            </fieldset>
+
+
+            <!-- =========================================
+                 PROJECT CREDITS
+                 ========================================= -->
+
+            <p class="credits">
+
+                Spot:
+                <a href="https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/">
+                    Keenan Crane
+                </a>,
+                public domain.
+
+                Teapot and bricks:
+                University of Utah CS 4600 / Martin Newell.
+
+                Ceramic: procedural texture.
+
+            </p>
+
+        </aside>
+
+
+        <!-- =============================================
+             WEBGL RENDERING AREA
+             ============================================= -->
+
+        <section id="stage">
+
+            <canvas id="canvas"></canvas>
+
+            <!-- ERROR MESSAGE DISPLAY -->
+            <div id="error" hidden></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =============================================
+         JAVASCRIPT DEPENDENCIES
+         ============================================= -->
+
+    <!-- MATHEMATICS LIBRARY -->
+    <script src="lib/gl-matrix-min.js"></script>
+
+    <!-- KEYBOARD SHORTCUTS -->
+    <script src="open-lighting.js"></script>
+
+    <!-- SHARED WEBGL RENDERER -->
+    <script type="module" src="levels.js"></script>
+
+</body>
+
+</html>
